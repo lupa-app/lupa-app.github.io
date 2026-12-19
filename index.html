@@ -134,7 +134,8 @@ mark{background:var(--mk);color:inherit;border-radius:4px;padding:0 2px}
 .sp-hint{font-size:13.5px;color:var(--mute);line-height:1.45;margin:12px 4px}
 #prompter{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pr-box{position:absolute;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
-#prompter.h #pr-box{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+#prompter.rot #pr-box{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+#prompter.h:not(.rot) #pr-text{padding-left:max(3vmin,env(safe-area-inset-left));padding-right:max(3vmin,env(safe-area-inset-right))}
 #pr-text{color:#fff;font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",-apple-system,system-ui,sans-serif;line-height:1.28;letter-spacing:.01em;padding:0 max(4vmin,env(safe-area-inset-left)) ;will-change:transform}#pr-text .ln{white-space:nowrap}#pr-text .pg{height:.6em}
 #prompter.m #pr-text{transform-origin:center}
 
@@ -1914,7 +1915,9 @@ nav('home');
 const SP=(()=>{
  const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
  const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
- let items=LS('sp-items',[]);let cfg=Object.assign({spd:6,size:64,wt:700,or:'v',mir:0},LS('sp-cfg',{}));
+ let items=LS('sp-items',[]);let cfg=Object.assign({spd:6,size:64,hs:52,wt:700,or:'v',mir:0},LS('sp-cfg',{}));
+ const SZ=()=>cfg.or==='h'?cfg.hs:cfg.size,setSZ=v=>{if(cfg.or==='h')cfg.hs=v;else cfg.size=v};
+ const ROT=()=>cfg.or==='h'&&innerHeight>innerWidth;
  let cur=null,curF=null,fq='';
  let folders=LS('sp-folders',null);
  if(!folders){folders=[];if(items.some(x=>!x.f)){folders.push({id:'f0',n:'Мои тексты'});items.forEach(x=>{if(!x.f)x.f='f0'});SV('sp-items',items)}SV('sp-folders',folders)}
@@ -1961,11 +1964,11 @@ const SP=(()=>{
  /* настройки */
  const R={spd:$('s-spd'),size:$('s-size'),wt:$('s-wt')};
  const WN={400:'обычный',500:'средний',600:'полужирный',700:'жирный',800:'очень жирный'};
- function paint(){R.spd.value=cfg.spd;R.size.value=cfg.size;R.wt.value=cfg.wt;$('v-spd').textContent=cfg.spd;$('v-size').textContent=cfg.size+' px';$('v-wt').textContent=WN[cfg.wt]||cfg.wt;
-  const p=$('sp-prev-t');p.style.fontSize=Math.round(cfg.size*.45)+'px';p.style.fontWeight=cfg.wt;p.style.transform=cfg.mir?'scaleX(-1)':'';
+ function paint(){R.spd.value=cfg.spd;R.size.value=SZ();R.wt.value=cfg.wt;$('v-spd').textContent=cfg.spd;$('v-size').textContent=SZ()+' px';$('v-wt').textContent=WN[cfg.wt]||cfg.wt;
+  const p=$('sp-prev-t');p.style.fontSize=Math.round(SZ()*.45)+'px';p.style.fontWeight=cfg.wt;p.style.transform=cfg.mir?'scaleX(-1)':'';
   document.querySelectorAll('#s-or button').forEach(b=>b.classList.toggle('on',b.dataset.o===cfg.or));
   document.querySelectorAll('#s-mir button').forEach(b=>b.classList.toggle('on',+b.dataset.m===cfg.mir))}
- Object.entries(R).forEach(([k,el])=>el.addEventListener('input',()=>{cfg[k]=+el.value;saveC();paint()}));
+ Object.entries(R).forEach(([k,el])=>el.addEventListener('input',()=>{if(k==='size')setSZ(+el.value);else cfg[k]=+el.value;saveC();paint()}));
  document.querySelectorAll('#s-or button').forEach(b=>b.onclick=()=>{cfg.or=b.dataset.o;saveC();paint()});
  document.querySelectorAll('#s-mir button').forEach(b=>b.onclick=()=>{cfg.mir=+b.dataset.m;saveC();paint()});
  /* показ */
@@ -1974,8 +1977,8 @@ const SP=(()=>{
  document.addEventListener('visibilitychange',()=>{if(!pr.hidden&&document.visibilityState==='visible')wake()});
  function play(id){const it=items.find(x=>x.id===id);if(!it)return;
   cur=it;pt.style.fontWeight=cfg.wt;
-  pr.classList.toggle('h',cfg.or==='h');pr.hidden=false;document.body.style.overflow='hidden';
-  layout(it.x);try{document.fonts.load(`${cfg.wt} ${cfg.size}px "Atkinson Hyperlegible Next"`).then(()=>{if(!pr.hidden)dispatchEvent(new Event('resize'))})}catch(e){}
+  pr.classList.toggle('h',cfg.or==='h');pr.classList.toggle('rot',ROT());pr.hidden=false;document.body.style.overflow='hidden';
+  layout(it.x);try{document.fonts.load(`${cfg.wt} ${SZ()}px "Atkinson Hyperlegible Next"`).then(()=>{if(!pr.hidden)dispatchEvent(new Event('resize'))})}catch(e){}
   const H=box.clientHeight;pt.style.paddingTop=Math.round(H*.35)+'px';pt.style.paddingBottom=Math.round(H*.6)+'px';
   y=0;maxY=Math.max(0,pt.scrollHeight-H*.4);apply();setRun(false);$('pr-name').textContent=it.t||'';pui();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);wake();
   try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}}
@@ -1987,10 +1990,10 @@ const SP=(()=>{
   const cs=getComputedStyle(pt),fam=cs.fontFamily;
   const W=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;
   /* размер: если длинные слова не влезают — немного уменьшаем (не больше чем на треть) */
-  const allw=text.split(/\s+/).filter(Boolean);let size=cfg.size;
+  const allw=text.split(/\s+/).filter(Boolean);let size=SZ();
   cv.font=`${cfg.wt} 100px ${fam}`;const ww=allw.map(w=>cv.measureText(w).width/100).sort((x,y)=>x-y);
   const p90=ww[Math.floor(ww.length*.92)]||ww[ww.length-1]||1;
-  const fit=Math.floor(W/p90);if(fit<size)size=Math.max(Math.round(cfg.size*.66),fit);
+  const fit=Math.floor(W/p90);if(fit<size)size=Math.max(Math.round(SZ()*.66),fit);
   pt.style.fontSize=size+'px';cv.font=`${cfg.wt} ${size}px ${fam}`;
   const sp=cv.measureText(' ').width,mw=s=>cv.measureText(s).width;
   const V='аеёиоуыэюяaeiouy',isV=c=>V.includes(c.toLowerCase());
@@ -2037,18 +2040,18 @@ const SP=(()=>{
    out.push(...lines);out.push(null)}
   out.pop();
   pt.innerHTML=out.map(l=>l===null?'<div class="pg"></div>':`<div class="ln">${esc(l)}</div>`).join('')}
- window.addEventListener('resize',()=>{if(!pr.hidden&&cur)relay()});
+ window.addEventListener('resize',()=>{if(!pr.hidden&&cur){pr.classList.toggle('rot',ROT());requestAnimationFrame(relay)}});
  function setRun(v){run=v;pr.classList.toggle('run',v)}
  function relay(){const r=y/Math.max(1,maxY);pt.style.fontWeight=cfg.wt;layout(cur.x);const H=box.clientHeight;pt.style.paddingTop=Math.round(H*.35)+'px';pt.style.paddingBottom=Math.round(H*.6)+'px';maxY=Math.max(0,pt.scrollHeight-H*.4);y=r*maxY;apply()}
- function pui(){$('p-spd').value=cfg.spd;$('p-size').value=cfg.size;$('p-wt').value=cfg.wt;$('pv-spd').textContent=cfg.spd;$('pv-size').textContent=cfg.size+' px';$('pv-wt').textContent=WN[cfg.wt]||cfg.wt;document.querySelectorAll('#p-or button').forEach(b=>b.classList.toggle('on',b.dataset.o===cfg.or))}
- ['spd','size','wt'].forEach(k=>{const el=$('p-'+k);el.addEventListener('input',()=>{cfg[k]=+el.value;saveC();pui();if(k!=='spd')relay()})});
- document.querySelectorAll('#p-or button').forEach(b=>b.onclick=()=>{cfg.or=b.dataset.o;saveC();pui();pr.classList.toggle('h',cfg.or==='h');requestAnimationFrame(relay)});
+ function pui(){$('p-spd').value=cfg.spd;$('p-size').value=SZ();$('p-wt').value=cfg.wt;$('pv-spd').textContent=cfg.spd;$('pv-size').textContent=SZ()+' px';$('pv-wt').textContent=WN[cfg.wt]||cfg.wt;document.querySelectorAll('#p-or button').forEach(b=>b.classList.toggle('on',b.dataset.o===cfg.or))}
+ ['spd','size','wt'].forEach(k=>{const el=$('p-'+k);el.addEventListener('input',()=>{if(k==='size')setSZ(+el.value);else cfg[k]=+el.value;saveC();pui();if(k!=='spd')relay()})});
+ document.querySelectorAll('#p-or button').forEach(b=>b.onclick=()=>{cfg.or=b.dataset.o;saveC();pui();pr.classList.toggle('h',cfg.or==='h');pr.classList.toggle('rot',ROT());pui();requestAnimationFrame(relay)});
  $('pr-go').onclick=()=>{if(y>=maxY)y=0;last=performance.now();setRun(true)};
  $('pr-exit').onclick=()=>close();
  const ui=$('pr-ui');['pointerdown','pointerup','touchstart','touchmove','click'].forEach(ev=>ui.addEventListener(ev,e=>{if(e.target.closest('.pr-top,.pr-bot'))e.stopPropagation()}));
  function apply(){pt.style.transform=`translateY(${-y}px)`+(cfg.mir?' scaleX(-1)':'')}
  function tick(t){const dt=Math.min(.1,(t-last)/1000);last=t;
-  if(run){y+=dt*cfg.spd*cfg.size*0.11;if(y>=maxY){y=maxY;setRun(false)}apply()}
+  if(run){y+=dt*cfg.spd*SZ()*0.11;if(y>=maxY){y=maxY;setRun(false)}apply()}
   raf=requestAnimationFrame(tick)}
  function close(){setRun(false);cancelAnimationFrame(raf);pr.hidden=true;document.body.style.overflow='';try{lock&&lock.release()}catch(e){}lock=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
  pr.addEventListener('pointerdown',e=>{downAt=performance.now();moved=false;sx=e.clientX;sy=e.clientY;clearTimeout(hold);hold=setTimeout(()=>{hold=0;close()},900)});
@@ -2057,8 +2060,8 @@ const SP=(()=>{
  pr.addEventListener('pointercancel',()=>clearTimeout(hold));
  pr.addEventListener('contextmenu',e=>e.preventDefault());
  /* перемотка пальцем: провести вверх/вниз */
- let py=null;pr.addEventListener('touchstart',e=>{py=e.touches[0][cfg.or==='h'?'clientX':'clientY']},{passive:true});
- pr.addEventListener('touchmove',e=>{if(py==null)return;const c=e.touches[0][cfg.or==='h'?'clientX':'clientY'];const d=cfg.or==='h'?-(c-py):(c-py);y=Math.max(0,Math.min(maxY,y-d));py=c;apply()},{passive:true});
+ let py=null;pr.addEventListener('touchstart',e=>{py=e.touches[0][ROT()?'clientX':'clientY']},{passive:true});
+ pr.addEventListener('touchmove',e=>{if(py==null)return;const c=e.touches[0][ROT()?'clientX':'clientY'];const d=ROT()?-(c-py):(c-py);y=Math.max(0,Math.min(maxY,y-d));py=c;apply()},{passive:true});
  document.addEventListener('keydown',e=>{if(pr.hidden)return;if(e.key==='Escape')close();if(e.key===' '){e.preventDefault();setRun(!run);last=performance.now()}});
  return{list}})();
 
