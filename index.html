@@ -91,7 +91,7 @@ mark{background:var(--mk);color:inherit;border-radius:4px;padding:0 2px}
 .tile b{font:700 15px/1.25 Unbounded,Inter,sans-serif}.tile span{font-size:13px;opacity:.85}
 .tile.add{background:none;border:2px dashed var(--line);color:var(--mute);cursor:default}.tile.add span{font-size:13px;line-height:1.35;font-weight:600;opacity:1}
 /* нижняя навигация */
-.nav{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--nav);box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:5}
+.nav{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;bottom:calc(22px + env(safe-area-inset-bottom));transform-origin:50% 100%;display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--nav);box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:5}
 .nav button{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;background:transparent;color:var(--navoff);font:700 14px Inter,sans-serif;transition:background .25s,color .25s}
 .nav button.on{background:var(--navon);color:var(--navink)}
 
@@ -187,12 +187,12 @@ html[data-k=dark] .nav{background:rgba(238,240,246,.82)}
 .nav.drag .ind{transition:width .2s;transform-origin:center}
 .nav button{position:relative;z-index:1;background:transparent!important;transition:color .3s,padding .45s cubic-bezier(.2,.9,.2,1.1),height .45s cubic-bezier(.2,.9,.2,1.1)}
 .nav .tl{display:inline-block;max-width:120px;overflow:hidden;white-space:nowrap;transition:max-width .45s cubic-bezier(.2,.9,.2,1.1),opacity .3s}
-.nav.mini{padding:4px;transform:translateX(-50%) scale(.94)}
+.nav.mini{padding:4px;transform:scale(.94)}
 .nav.mini button{height:42px;padding:0 15px}
 .nav.mini .tl{max-width:0;opacity:0}
 .nav.mini button.on .tl{max-width:120px;opacity:1}
 .nav.mini .ind{top:4px;bottom:4px}
-.nav.kb{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(30px)}
+.nav.kb{opacity:0;pointer-events:none;transform:translateY(30px)}
 [hidden]{display:none!important}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes grow{from{transform:scaleY(0)}}
 .in{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
