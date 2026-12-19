@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lupa</title>
 <meta name="claude:search" content="Офлайн-приложение для поиска по учебному конспекту лётного училища по предмету «Человеческий фактор»: вопрос — ответ только из конспекта, с рисунками и схемами. Есть вкладка «Суфлёр» — телепромптер с настройкой скорости, размера и жирности текста. Минималистичный дизайн с синим акцентом и плавающей нижней навигацией.">
 <meta name="theme-color" content="#E9ECF4">
@@ -20,6 +20,8 @@
 --bg:#E9ECF4;--ink:#111114;--mute:#5F6270;--body:#33353F;--line:#CDD3E3;--acc:#2E4BFF;--card:#FFFFFF;--pill:#FFFFFF;--nav:#111114;--navon:#FFFFFF;--navink:#111114;--navoff:#9A9AA6;--glow:rgba(46,75,255,.35);--mk:rgba(46,75,255,.16);--chz:#F3D36B;--soft:#F4F6FB}
 html[data-k=dark]{color-scheme:dark;--bg:#0C0E14;--ink:#EEF0F6;--mute:#8D93A3;--body:#B9BECB;--line:#262B38;--acc:#5B74FF;--card:#151925;--pill:#171B26;--nav:#EEF0F6;--navon:#0C0E14;--navink:#FFFFFF;--navoff:#5F6270;--glow:rgba(91,116,255,.4);--mk:rgba(91,116,255,.28);--chz:#8A7430;--soft:#11141D}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;touch-action:pan-y}
+body{overflow-x:hidden;overscroll-behavior-x:none;width:100%;position:relative}
 html,body{margin:0;background:var(--bg);color:var(--ink);transition:background .35s,color .35s}
 body{font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .U{font-family:Unbounded,Inter,-apple-system,system-ui,sans-serif}
@@ -174,9 +176,9 @@ mark{background:var(--mk);color:inherit;border-radius:4px;padding:0 2px}
 #prompter.run .pr-top{transform:translateY(-30px)}#prompter.run .pr-bot{transform:translateY(30px)}
 
 .pic img{cursor:zoom-in}
-#zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center;animation:prIn .25s ease both}
-#zoom img{width:100%;max-width:none;height:auto;display:block;margin:auto;touch-action:pinch-zoom}
-#zoom.big img{width:220%}
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;touch-action:pan-x pan-y;overscroll-behavior:contain;animation:prIn .25s ease both}
+#zoom img{width:100%;max-width:none;height:auto;display:block;margin:auto;flex:none;touch-action:pan-x pan-y}
+#zoom.big img{width:220%}#zoom[hidden]{display:none}
 #zx{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:46px;height:46px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 18px Inter,sans-serif;cursor:pointer}
 
 .nav{background:rgba(17,17,20,.78);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 12px 34px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.08);transition:padding .45s cubic-bezier(.2,.9,.2,1.1),bottom .45s cubic-bezier(.2,.9,.2,1.1),transform .45s cubic-bezier(.2,.9,.2,1.1);touch-action:none}
@@ -2062,8 +2064,10 @@ const SP=(()=>{
 
 /* увеличение фото */
 {const z=$('zoom'),zi=$('zimg');
- document.addEventListener('click',e=>{const im=e.target.closest('.pic img');if(im){zi.src=im.src;z.classList.remove('big');z.hidden=false}});
- zi.addEventListener('click',e=>{e.stopPropagation();z.classList.toggle('big')});
+ document.addEventListener('click',e=>{const im=e.target.closest('.pic img');if(im){zi.src=im.src;zi.style.width='';zw=100;z.hidden=false}});
+ let zw=100;const setW=w=>{zw=Math.max(100,Math.min(400,w));zi.style.width=zw+'%'};
+ zi.addEventListener('click',e=>{e.stopPropagation();setW(zw>100?100:220)});
+ let g0=100;z.addEventListener('gesturestart',e=>{g0=zw});z.addEventListener('gesturechange',e=>{setW(g0*e.scale)});
  z.addEventListener('click',e=>{if(e.target===z||e.target.id==='zx')z.hidden=true});}
 
 /* ====== нижняя панель как в iOS: индикатор скользит, при прокрутке вниз панель сжимается ====== */
@@ -2091,6 +2095,11 @@ const SP=(()=>{
 /* клавиатура открыта — прячем нижнюю панель, чтобы не закрывала поле ввода */
 {const N=$('nav');document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=range]),textarea'))N.classList.add('kb')});
  document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input:not([type=range]),textarea'))N.classList.remove('kb')},50));}
+
+/* запрет увеличения всей страницы на iPhone (двойной тап и щипок), чтобы она не уезжала вбок */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300&&!e.target.closest('input,textarea,button,a,#zoom,#prompter'))e.preventDefault();lt=n},{passive:false})}
+window.addEventListener('scroll',()=>{if(window.scrollX)window.scrollTo(0,window.scrollY)},{passive:true});
 
 </script>
 <script>try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
