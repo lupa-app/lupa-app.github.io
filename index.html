@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<script>/*lupa-lock*/try{if(!localStorage.getItem('lupa-ok'))document.documentElement.classList.add('locked')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lupa</title>
@@ -102,7 +103,7 @@ mark{background:var(--mk);color:inherit;border-radius:4px;padding:0 2px}
 #sp-list{display:flex;flex-direction:column;gap:10px}
 .sp-item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:22px;padding:8px 8px 8px 18px}
 .sp-name{all:unset;flex:1;min-width:0;cursor:pointer;padding:10px 0}
-.sp-name b{display:block;font:700 15.5px/1.3 Unbounded,Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-name b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:700 15.5px/1.3 Unbounded,Inter,sans-serif;overflow:hidden;overflow-wrap:anywhere}
 .sp-name span{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-play{flex:none;width:56px;height:56px;border-radius:999px;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px var(--glow)}
 .sp-add{all:unset;box-sizing:border-box;margin-top:12px;width:100%;height:56px;border-radius:20px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-weight:700;cursor:pointer}
@@ -115,7 +116,7 @@ mark{background:var(--mk);color:inherit;border-radius:4px;padding:0 2px}
 .sp-search input::-webkit-search-cancel-button{display:none}
 .sp-search button{width:36px;height:36px;border-radius:999px;border:0;background:var(--soft);color:var(--mute);font-size:20px;line-height:1;cursor:pointer}
 .sp-search[hidden]{display:none}
-#sp-flist{display:flex;flex-direction:column;gap:10px}
+#sp-flist{display:flex;flex-direction:column;gap:10px}#sp-fcount{font-size:13px;color:var(--mute);margin:-4px 6px 10px}#sp-fcount:empty{display:none}
 .sp-item mark{background:none;color:var(--acc);font:inherit;padding:0;margin:0}
 #sp-back-l{max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-empty{background:var(--card);border-radius:22px;padding:22px;color:var(--mute);font-size:15px}
@@ -198,9 +199,39 @@ html[data-k=dark] .nav{background:rgba(238,240,246,.82)}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes grow{from{transform:scaleY(0)}}
 .in{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.in,.rail{animation:none}}
+
+html.locked body>*:not(#lock){display:none!important}
+#lock{display:none;position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));box-sizing:border-box}
+html.locked #lock{display:flex}
+.lk{width:100%;max-width:380px;text-align:center;animation:lkIn .5s ease both}
+@keyframes lkIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lk-ic{width:84px;height:84px;border-radius:24px;margin:0 auto 22px;background:linear-gradient(135deg,#4A66FF,#1A2FD6);box-shadow:0 18px 40px rgba(46,75,255,.35);position:relative}
+.lk-ic:before{content:"";position:absolute;left:31px;top:17px;width:12px;height:50px;border-radius:6px;background:#fff}
+.lk-ic:after{content:"";position:absolute;left:52px;top:55px;width:12px;height:12px;border-radius:50%;background:#fff}
+.lk h1{font:800 26px/1.15 Unbounded,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+.lk p{font-size:15px;line-height:1.45;color:var(--mute);margin:0 0 22px}
+.lk input{width:100%;box-sizing:border-box;height:58px;border-radius:18px;border:2px solid transparent;background:var(--card);color:var(--ink);font:700 20px/1 Inter,sans-serif;letter-spacing:.08em;text-align:center;outline:none;-webkit-appearance:none}
+.lk input:focus{border-color:var(--acc)}
+.lk button{width:100%;height:56px;margin-top:12px;border:0;border-radius:18px;background:var(--acc);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer;box-shadow:0 12px 28px var(--glow);transition:transform .15s,opacity .2s}
+.lk button:active{transform:scale(.98)}.lk button:disabled{opacity:.6}
+.lk-msg{min-height:22px;margin-top:14px;font-size:14px;line-height:1.4}
+.lk-msg.err{color:#E5484D}.lk-msg.ok{color:#1F9D55}
+.lk-steps{text-align:left;background:var(--card);border-radius:20px;padding:16px 18px;margin:0 0 8px;font-size:15px;line-height:1.5}
+.lk-steps ol{margin:0;padding-left:20px}.lk-steps li{margin:4px 0}
+.lk small{display:block;margin-top:18px;font-size:12.5px;color:var(--mute)}
 </style>
 </head>
 <body>
+<div id="lock" role="dialog" aria-label="Доступ по ключу"><div class="lk">
+ <div class="lk-ic" aria-hidden="true"></div>
+ <div id="lk-key"><h1>Активация</h1><p>Приложение активирует продавец. Передай ему телефон — он введёт пароль один раз, дальше всё работает без интернета.</p>
+  <input id="lk-in" type="password" placeholder="Пароль" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+  <button id="lk-go" type="button">Открыть</button><div class="lk-msg" id="lk-msg"></div>
+  <small>Не удаляй Lupa с экрана «Домой» — иначе понадобится активировать заново.</small></div>
+ <div id="lk-inst" hidden><h1>Сначала установи</h1><p>Активация работает только в установленном приложении:</p>
+  <div class="lk-steps"><ol><li>Нажми «Поделиться» <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> в Safari</li><li>Выбери «На экран „Домой“» → «Добавить»</li><li>Открой Lupa с новой иконки — там появится вход</li></ol></div></div>
+</div></div>
+
 <div class="wrap">
 <header><span class="logo">lupa<b>.</b></span>
 <div class="seg"><button type="button" data-t="light" aria-label="Светлая тема"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-t="dark" aria-label="Тёмная тема"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></button></div>
@@ -225,7 +256,8 @@ html[data-k=dark] .nav{background:rgba(238,240,246,.82)}
  <div id="sp-fold-v" class="sp-view" hidden>
   <div class="top"><button class="back" type="button" id="sp-fback"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Предметы</button><button class="sp-del" id="sp-fdel" type="button">Удалить</button></div>
   <input id="sp-fname" class="sp-title" placeholder="Название предмета" maxlength="60" enterkeyhint="done">
-  <div class="sp-search" id="sp-fq-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sp-fq" type="search" placeholder="Найти тему" autocomplete="off" enterkeyhint="search"><button type="button" id="sp-fq-x" aria-label="Очистить">×</button></div>
+  <div class="sp-search" id="sp-fq-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sp-fq" type="search" placeholder="Поиск по вопросам и ответам" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" id="sp-fq-x" aria-label="Очистить">×</button></div>
+  <div id="sp-fcount"></div>
   <div id="sp-flist"></div>
   <button class="sp-add in" id="sp-add" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Новый текст</button>
  </div>
@@ -1932,15 +1964,47 @@ const SP=(()=>{
   if(!folders.length){L.innerHTML='<div class="sp-empty in">Создай предмет — например «Английский» — и добавляй в него тексты для суфлёра.</div>';return}
   L.innerHTML=folders.map((f,i)=>{const n=items.filter(x=>x.f===f.id).length;return `<button class="sp-fold in" type="button" data-fo="${f.id}" style="animation-delay:${Math.min(i,8)*.05}s"><span class="sp-fi">${FI}</span><span class="sp-fn"><b>${esc(f.n||'Без названия')}</b><span>${n?n+' '+plural(n,'текст','текста','текстов'):'Пока пусто'}</span></span><svg class="sp-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('')}
  const norm=s=>(s||'').toLowerCase().replace(/ё/g,'е');
- function match(it,ws){const h=norm(it.t+' '+it.x);return ws.every(w=>h.includes(w.length>4?w.slice(0,Math.max(4,w.length-2)):w))}
- function hl(s,ws){let r=esc(s);ws.forEach(w=>{const k=w.length>4?w.slice(0,Math.max(4,w.length-2)):w;if(!k)return;r=r.replace(new RegExp('('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/е/g,'[её]')+')','gi'),'<mark>$1</mark>')});return r}
- function rows(){const L=$('sp-flist');let arr=items.filter(x=>x.f===curF);const ws=norm(fq).split(/\s+/).filter(Boolean);
-  $('sp-fq-wrap').hidden=arr.length<2&&!fq;
-  if(!arr.length){L.innerHTML='<div class="sp-empty in">Здесь будут тексты этого предмета. Нажми «Новый текст», вставь текст — и запускай суфлёр кнопкой ▶.</div>';return}
-  if(ws.length)arr=arr.filter(it=>match(it,ws));
-  if(!arr.length){L.innerHTML='<div class="sp-empty in">Ничего не нашлось по «'+esc(fq)+'».</div>';return}
-  L.innerHTML=arr.map((it,i)=>{let sn=(it.x||'Пустой текст').replace(/\s+/g,' ');if(ws.length){const p=norm(sn).indexOf(ws[0].slice(0,4));if(p>30)sn='…'+sn.slice(p-20)}sn=sn.slice(0,80);
-   return `<div class="sp-item in" style="animation-delay:${Math.min(i,8)*.04}s"><button class="sp-name" type="button" data-ed="${it.id}"><b>${ws.length?hl(it.t||'Без названия',ws):esc(it.t||'Без названия')}</b><span>${ws.length?hl(sn,ws):esc(sn)}</span></button><button class="sp-play" type="button" data-pl="${it.id}" aria-label="Запустить">${PL}</button></div>`}).join('')}
+ /* ---- умный поиск по текстам суфлёра: окончания, опечатки, раскладка ---- */
+ const EN='qwertyuiop[]asdfghjkl;\'zxcvbnm,.`',RU='йцукенгшщзхъфывапролджэячсмитьбюё';
+ const swap=w=>{let o='',ru=/[а-яё]/.test(w);for(const c of w){const i=(ru?RU:EN).indexOf(c);o+=i<0?c:(ru?EN:RU)[i]}return o};
+ const TK=new Map();
+ function toks(it){const key=it.id+'|'+it.t+'|'+it.x.length;let r=TK.get(it.id);if(r&&r.key===key)return r;
+  const st=s=>[...new Set(words(s).map(stem))];r={key,t:st(it.t||''),x:st(it.x||'')};TK.set(it.id,r);return r}
+ function wsc(q,tok){if(tok===q)return 1;
+  if(q.length>=3&&tok.startsWith(q))return .85; if(tok.length>=4&&q.startsWith(tok)&&q.length-tok.length<=3)return .75;
+  if(q.length>=4&&tok.length>=3){const mx=q.length>=7?2:1;if(lev(q,tok,mx)<=mx)return .6}return 0}
+ function best(q,arr){let b=0;for(const t of arr){const v=wsc(q,t);if(v>b){b=v;if(v===1)break}}return b}
+ function qwords(s){let w=words(s).filter(x=>!STOP.has(x));if(!w.length)w=words(s);return w}
+ const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ы:'y',э:'e',ю:'yu',я:'ya',ь:'',ъ:''};
+ const tr=w=>/[а-я]/.test(w)?[...w].map(c=>c in TR?TR[c]:c).join(''):null;
+ const bestV=(q,arr)=>{let v=best(q,arr);const t=QT.get(q);if(t&&v<1)v=Math.max(v,best(t,arr)*.9);return v};
+ const QT=new Map();
+ function score(it,qs){const T=toks(it);let sc=0,hit=0;
+  for(const q of qs){const vt=bestV(q,T.t),vx=bestV(q,T.x);const v=Math.max(vt*3,vx);if(v>0){hit++;sc+=v}}
+  return{sc,hit}}
+ function rank(arr,raw){const qw=qwords(raw);let qs=qw.map(stem);if(!qs.length)return[];
+  qw.forEach((w,i)=>{const t=tr(w);if(t&&t.length>=3)QT.set(qs[i],t)});
+  const run=qs=>arr.map(it=>({it,...score(it,qs)})).filter(r=>r.hit>0);
+  let r=run(qs);
+  const alt=qwords(swap(norm(raw))).map(stem);
+  if(alt.length&&!r.some(x=>x.hit===qs.length)){const r2=run(alt);if(r2.length&&Math.max(...r2.map(x=>x.hit))>=Math.max(0,...r.map(x=>x.hit))){r=r2;qs=alt}}
+  const need=Math.max(1,Math.ceil(qs.length*.6)),top=Math.max(0,...r.map(x=>x.hit));
+  r=r.filter(x=>x.hit>=Math.min(need,top)).sort((a,b)=>b.hit-a.hit||b.sc-a.sc);
+  return{r,qs}}
+ const hit1=(q,st)=>wsc(q,st)>0||(QT.has(q)&&wsc(QT.get(q),st)>0);
+ function hlq(s,qs){return esc(s).replace(/[A-Za-zА-Яа-яЁё0-9]+/g,w=>{const st=stem(norm(w));return qs.some(q=>hit1(q,st))?'<mark>'+w+'</mark>':w})}
+ function snip(x,qs){const t=(x||'').replace(/\s+/g,' ');const re=/[A-Za-zА-Яа-яЁё0-9]+/g;let m;
+  while((m=re.exec(t))){const st=stem(norm(m[0]));if(qs.some(q=>hit1(q,st))){const a=Math.max(0,m.index-30);return(a?'…':'')+t.slice(a,a+110)}}
+  return t.slice(0,90)}
+ function rows(){const L=$('sp-flist');const all=items.filter(x=>x.f===curF);
+  $('sp-fq-wrap').hidden=!all.length;
+  if(!all.length){L.innerHTML='<div class="sp-empty in">Здесь будут тексты этого предмета. Нажми «Новый текст», вставь текст — и запускай суфлёр кнопкой ▶.</div>';return}
+  const raw=fq.trim();let list,qs=[];
+  if(raw){const R=rank(all,raw);qs=R.qs||[];list=(R.r||[]).map(x=>x.it)}else list=all;
+  $('sp-fcount').textContent=raw?(list.length?'Найдено: '+list.length:''):'';
+  if(!list.length){L.innerHTML='<div class="sp-empty in">Ничего не нашлось по «'+esc(raw)+'». Попробуй другое слово из вопроса или ответа.</div>';return}
+  L.innerHTML=list.map((it,i)=>{const sn=raw?snip(it.x,qs):(it.x||'Пустой текст').replace(/\s+/g,' ').slice(0,80);
+   return `<div class="sp-item in" style="animation-delay:${Math.min(i,8)*.04}s"><button class="sp-name" type="button" data-ed="${it.id}"><b>${raw?hlq(it.t||'Без названия',qs):esc(it.t||'Без названия')}</b><span>${raw?hlq(sn,qs):esc(sn)}</span></button><button class="sp-play" type="button" data-pl="${it.id}" aria-label="Запустить">${PL}</button></div>`}).join('')}
  function folder(id){const f=folders.find(x=>x.id===id);if(!f)return list();curF=id;fn.value=f.n;sub('f');rows()}
  fn.addEventListener('input',()=>{const f=folders.find(x=>x.id===curF);if(f){f.n=fn.value;saveF()}});
  fn.addEventListener('keydown',e=>{if(e.key==='Enter')fn.blur()});
@@ -2103,6 +2167,29 @@ const SP=(()=>{
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300&&!e.target.closest('input,textarea,button,a,#zoom,#prompter'))e.preventDefault();lt=n},{passive:false})}
 window.addEventListener('scroll',()=>{if(window.scrollX)window.scrollTo(0,window.scrollY)},{passive:true});
+
+/* ================= ВХОД ПО ПАРОЛЮ ================= */
+(()=>{const PW_HASH='8230b5c825fa99ba358c443cf42d1bd749705f879b8d82bca3527db0c7943612';
+ const root=document.documentElement;if(!root.classList.contains('locked'))return;
+ const $=id=>document.getElementById(id),inp=$('lk-in'),btn=$('lk-go'),msg=$('lk-msg');
+ const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ let inFrame=false;try{inFrame=window.top!==window}catch(e){inFrame=true}
+ if(iOS&&!standalone&&!inFrame){$('lk-key').hidden=true;$('lk-inst').hidden=false;return}
+ const say=(t,c)=>{msg.textContent=t;msg.className='lk-msg '+(c||'')};
+ inp.addEventListener('input',()=>say(''));
+ async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lupa-2026:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ let tries=0,wait=0;
+ async function go(){const v=inp.value.trim().toUpperCase();if(!v){say('Введи пароль','err');return}
+  if(Date.now()<wait){say('Подожди несколько секунд','err');return}
+  btn.disabled=true;
+  let h='';try{h=await sha(v)}catch(e){}
+  btn.disabled=false;
+  if(h===PW_HASH){localStorage.setItem('lupa-ok','1');say('Готово!','ok');inp.blur();setTimeout(()=>{root.classList.remove('locked');dispatchEvent(new Event('resize'))},400);return}
+  tries++;if(tries>=5){wait=Date.now()+30000;tries=0}
+  inp.value='';say('Неверный пароль','err')}
+ btn.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+})();
 
 </script>
 <script>try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
